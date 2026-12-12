@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#bfe6ff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Specchio">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Il Gioco dello Specchio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<link id="favicon" rel="icon">
+<link id="appleicon" rel="apple-touch-icon">
+<link id="manifest" rel="manifest">
+<style>
+:root{--bg:#fff6e0;--card:#ffffff;--ink:#2d3047;--fg:#1fa855;--pri:#2b7de9;--red:#ff4d5e;--yel:#ff8c1a;--line:#e9dcc0;--mute:#6b6f86;--dim:#b9ad94;--pink:#ff5fa2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;color:var(--ink);font-family:'Nunito',system-ui,sans-serif;font-size:16px}
+body{background:radial-gradient(circle at 12% 8%,#fff 0 40px,transparent 41px),radial-gradient(circle at 18% 6%,#fff 0 30px,transparent 31px),radial-gradient(circle at 88% 14%,#fff 0 36px,transparent 37px),radial-gradient(circle at 82% 12%,#fff 0 26px,transparent 27px),linear-gradient(180deg,#bfe6ff 0,#dff3ff 220px,var(--bg) 420px);background-attachment:fixed}
+.screen{display:none;max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 24px)}
+.screen.on{display:block}
+h1,h2,.vt,button,.hud,#feedback,input[type=text],.tk,.lg div,table.poly,.caes,.big,#ovTitle,#ovMsg,.banner,.seg label,.sep,#mirrorTag{font-family:'Fredoka',system-ui,sans-serif}
+h1{font-size:34px;line-height:1.05;margin:6px 0 4px;color:var(--pri);font-weight:700}
+h2{font-size:24px;margin:14px 0 8px;font-weight:600}
+p{color:var(--mute);line-height:1.5;font-size:15px}
+button{font-size:21px;font-weight:600;background:var(--pri);color:#fff;border:0;border-radius:18px;padding:12px 14px;cursor:pointer;width:100%;margin:7px 0;box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .08s}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+#btnDaily{background:var(--yel);font-size:24px;padding:16px}
+#btnChallenge{background:var(--pink)}
+#btnTrain{background:var(--fg)}
+#btnKey{background:var(--yel)}
+#btnPlay{background:var(--pri)}
+button.small{width:auto;font-size:18px;padding:9px 10px;margin:0}
+button.ghost{background:#fff;color:var(--ink);box-shadow:0 5px 0 var(--line);border:2px solid var(--line)}
+button:disabled{opacity:.35}
+input[type=text]{width:100%;font-size:24px;font-weight:600;background:#fff;color:var(--ink);border:3px solid var(--line);border-radius:16px;padding:10px 12px;letter-spacing:2px;text-transform:uppercase;outline:none}
+input[type=text]:focus{border-color:var(--pri);box-shadow:0 0 0 4px rgba(43,125,233,.18)}
+.card{border:0;border-radius:22px;padding:14px;margin:12px 0;background:var(--card);box-shadow:0 4px 0 var(--line)}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.seg{display:flex;gap:6px;margin:6px 0 10px}
+.seg label{flex:1;text-align:center;border:2px solid var(--line);border-radius:14px;padding:8px 2px;font-size:16px;font-weight:600;color:var(--mute);cursor:pointer;background:#fffaf0}
+.seg input{display:none}
+.seg label:has(input:checked){background:var(--pri);border-color:var(--pri);color:#fff}
+.banner{border:3px dashed var(--pink);background:#fff0f6;color:#c2185b;border-radius:18px;padding:12px;margin:10px 0;font-size:20px;font-weight:600}
+.banner button{background:var(--pink)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo img{width:72px;height:72px;border-radius:20px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.muted{color:var(--mute);font-size:14px}
+.center{text-align:center}
+/* gioco */
+.hud{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:600}
+.badge{background:#fff;border-radius:14px;padding:2px 12px;box-shadow:0 3px 0 var(--line)}
+#hudScore{background:var(--yel);color:#fff;border-radius:14px;padding:2px 10px}
+#timeTxt{font-size:26px;color:var(--pri)}
+.bar{height:16px;background:#fff;border-radius:10px;margin:8px 0;overflow:hidden;box-shadow:inset 0 2px 0 var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--fg),#7ee08f);width:100%;border-radius:10px;transition:width .1s linear}
+.bar.warn i{background:var(--red)}
+#timeTxt.warn{color:var(--red);animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.25)}}
+#cipherWrap{position:relative;border-radius:22px;background:#fff;padding:14px 8px;min-height:120px;max-height:42vh;overflow:auto;box-shadow:0 4px 0 var(--line);border:3px solid #ffe2a8}
+#mirrorTag{display:none;position:absolute;top:6px;right:10px;font-size:16px;font-weight:600;color:#7a3fd1;background:#efe4ff;border-radius:10px;padding:1px 8px}
+#cipherWrap.mirror{padding-top:34px;background:linear-gradient(135deg,#f5efff,#fff 60%);border-color:#d7c2ff}
+#cipherWrap.mirror #mirrorTag{display:block}
+#cipherWrap.mirror #cipher{transform:scaleX(-1)}
+#cipher{display:flex;flex-wrap:wrap;gap:12px 18px;justify-content:center;align-items:flex-end}
+.word{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:center;align-items:flex-end;max-width:100%}
+.tk{display:inline-flex;flex-direction:column;align-items:center;font-size:28px;font-weight:700;line-height:1;padding:4px 5px;border-radius:10px;border-bottom:4px solid transparent;color:var(--ink);transition:opacity .2s}
+.tk.morse{color:var(--pri);letter-spacing:1px}
+.tk.cesare{color:#7a3fd1}
+.tk.griglia{color:#e0661b}
+.tk.done{opacity:.25}
+.tk.cur{border-bottom-color:var(--yel);background:#fff1c9}
+.tk svg{width:50px;height:60px}
+.sep{font-size:26px;color:var(--dim)}
+.tools{display:flex;gap:8px;margin:12px 0}
+.tools button{flex:1}
+#feedback{font-size:26px;font-weight:700;letter-spacing:3px;min-height:34px;word-break:break-all;margin:10px 4px 8px}
+#feedback .ok{color:var(--fg)}
+#feedback .err{color:var(--red);text-decoration:underline wavy}
+#feedback .rest{color:var(--dim)}
+#legend{display:none;margin-top:10px}
+#legend.on{display:block}
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}
+.lg div{background:#fffaf0;border-radius:12px;text-align:center;font-size:18px;font-weight:600;padding:4px 2px;color:var(--pri)}
+.lg div b{display:block;color:var(--yel);font-weight:700;font-size:20px}
+.lg svg{width:42px;height:50px}
+table.poly{border-collapse:separate;border-spacing:4px;margin:0 auto;font-size:22px;font-weight:600}
+table.poly td{background:#fffaf0;border-radius:10px;width:44px;height:38px;text-align:center}
+table.poly th{color:var(--yel);font-weight:700}
+.caes{overflow-x:auto;font-size:20px;font-weight:600;white-space:nowrap}
+.caes div span{display:inline-block;width:22px;text-align:center}
+.caes .k{color:#7a3fd1}
+#ov{display:none;position:fixed;inset:0;background:rgba(45,48,71,.55);z-index:50;align-items:center;justify-content:center;padding:20px}
+#ov.on{display:flex}
+#ov .card{max-width:480px;width:100%;text-align:center;animation:pop .35s cubic-bezier(.3,1.6,.6,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#ovTitle{font-size:34px;font-weight:700}
+#ovMsg{font-size:24px;font-weight:600;color:var(--pri);margin:8px 0}
+.res{padding:0;margin:0}
+.res li{list-style:none;border-bottom:2px dotted var(--line);padding:8px 0;display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.big{font-size:72px;font-weight:700;text-align:center;line-height:1;color:var(--yel);text-shadow:0 4px 0 rgba(0,0,0,.08)}
+#endTitle{color:var(--pri)}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:#fff;font-family:'Fredoka';font-size:20px;padding:8px 16px;border-radius:14px;display:none;z-index:60}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section id="home" class="screen on">
+  <div class="logo"><img id="logoImg" alt=""><div><h1>Il Gioco dello Specchio</h1><div class="muted">🕵️ Decifra i messaggi segreti degli scout prima che scada il tempo!</div></div></div>
+
+  <div id="challengeBanner" class="banner" style="display:none"></div>
+
+  <div class="card">
+    <label class="muted">Il tuo nome in codice</label>
+    <input type="text" id="nameIn" maxlength="16" placeholder="ES. VOLPE ROSSA" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  </div>
+
+  <button id="btnDaily">📅 SFIDA DEL GIORNO</button>
+  <div class="muted center" id="dailyInfo"></div>
+
+  <div class="card">
+    <h2 style="margin-top:0">🏕️ Allenamento</h2>
+    <div class="muted">Alfabeti</div>
+    <div class="seg" id="cipherSel">
+      <label><input type="checkbox" value="morse" checked><span>📡 Morse</span></label>
+      <label><input type="checkbox" value="sema" checked><span>🚩 Semaf.</span></label>
+      <label><input type="checkbox" value="cesare" checked><span>🔄 Cesare</span></label>
+      <label><input type="checkbox" value="griglia" checked><span>🔢 Griglia</span></label>
+    </div>
+    <div class="muted">Difficoltà</div>
+    <div class="seg" id="diffSel">
+      <label><input type="radio" name="diff" value="0"><span>Facile</span></label>
+      <label><input type="radio" name="diff" value="1" checked><span>Normale</span></label>
+      <label><input type="radio" name="diff" value="2"><span>Esperto</span></label>
+    </div>
+    <button id="btnTrain">▶ AVVIA ALLENAMENTO</button>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">📖 Come si gioca</h2>
+    <p>8 messaggi in codice, uno dopo l'altro: Morse, semaforico, cifrario di Cesare e griglia. Scrivi il testo in chiaro più in fretta che puoi: le lettere giuste diventano verdi, gli spazi si inseriscono da soli.</p>
+    <p>🔑 La <b>chiave</b> mostra la tabella dell'alfabeto, ma dimezza i punti del messaggio (in Facile è gratis). Negli ultimi messaggi arriva lo <b>🪞 specchio</b>: il codice è riflesso e va letto da destra a sinistra.</p>
+    <p>⚔️ Finita la partita, manda il link <b>Sfida un amico</b>: chi lo apre gioca gli stessi identici messaggi e deve battere il tuo punteggio.</p>
+  </div>
+  <button id="btnInstall" class="ghost" style="display:none">📲 INSTALLA SUL TELEFONO</button>
+  <div class="muted center" id="iosHint" style="display:none">Su iPhone: Condividi → Aggiungi alla schermata Home</div>
+</section>
+
+<!-- GIOCO -->
+<section id="game" class="screen">
+  <div class="hud">
+    <span id="hudRound">1/8</span>
+    <span class="badge" id="hudCipher">📡 MORSE</span>
+    <span id="hudScore">0 pt</span>
+  </div>
+  <div class="hud"><span class="muted" id="hudInfo"></span><span id="timeTxt">5:00</span></div>
+  <div class="bar" id="bar"><i id="barFill"></i></div>
+
+  <div id="cipherWrap"><span id="mirrorTag">🪞 ALLO SPECCHIO</span><div id="cipher"></div></div>
+
+  <div id="feedback"></div>
+  <input type="text" id="answer" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" placeholder="SCRIVI IL MESSAGGIO">
+
+  <div class="tools">
+    <button class="small" id="btnKey">🔑 Chiave</button>
+    <button class="small" id="btnPlay">🔊 Ascolta</button>
+    <button class="small ghost" id="btnSkip">⏭ Passa</button>
+  </div>
+  <div id="legend" class="card"></div>
+</section>
+
+<!-- FINE -->
+<section id="end" class="screen">
+  <h2 class="center" id="endTitle">🏁 Fine partita</h2>
+  <div class="big" id="endScore">0</div>
+  <div class="center muted" id="endStats"></div>
+  <div id="endVs" class="banner center" style="display:none"></div>
+  <ul class="res card" id="endList"></ul>
+  <button id="btnChallenge">⚔️ SFIDA UN AMICO</button>
+  <button id="btnShare" class="ghost">📤 CONDIVIDI RISULTATO</button>
+  <div class="row"><button id="btnAgain" class="ghost">↻ RIGIOCA</button><button id="btnHome" class="ghost">⌂ HOME</button></div>
+</section>
+
+<div id="ov"><div class="card">
+  <div id="ovTitle"></div>
+  <div class="muted">il messaggio era</div>
+  <div id="ovMsg"></div>
+  <div id="ovPts" class="muted"></div>
+  <button id="ovNext">AVANTI ▶</button>
+</div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem('specchio:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('specchio:'+k,JSON.stringify(v))}catch(e){}}};
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+
+/* ---------- alfabeti ---------- */
+const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..'};
+// direzioni viste da chi guarda: 0 giù, 1 giù-sx, 2 sx, 3 su-sx, 4 su, 5 su-dx, 6 dx, 7 giù-dx
+const SEM={A:[0,1],B:[0,2],C:[0,3],D:[0,4],E:[0,5],F:[0,6],G:[0,7],H:[1,2],I:[1,3],J:[4,6],K:[1,4],L:[1,5],M:[1,6],N:[1,7],O:[2,3],P:[2,4],Q:[2,5],R:[2,6],S:[2,7],T:[3,4],U:[3,5],V:[4,7],W:[5,6],X:[5,7],Y:[3,6],Z:[6,7]};
+const POLY='ABCDEFGHIKLMNOPQRSTUVWXYZ';
+const ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const CIPHERS={
+  morse:{name:'Morse',icon:'📡',spc:2.0},
+  sema:{name:'Semaforico',icon:'🚩',spc:2.3},
+  cesare:{name:'Cesare',icon:'🔄',spc:1.3},
+  griglia:{name:'Griglia',icon:'🔢',spc:1.6}
+};
+const DIFF=[{name:'Facile',mul:1.6},{name:'Normale',mul:1},{name:'Esperto',mul:.75}];
+
+const PHRASES=`ESTOTE PARATI|BUONA CACCIA|SEMPRE PRONTI|DEL NOSTRO MEGLIO|ALLERTA|SERVIRE|FUOCO DI BIVACCO|TENDA PRONTA|ZAINO IN SPALLA|ROTTA A NORD|ACQUA AL POZZO|CERCA LA QUERCIA|PONTE SUL FIUME|TOTEM DEL CAMPO|VEGLIA ALLE STELLE|OCCHI APERTI|IL LUPO DORME|PRANZO AL SACCO|GIOCO NOTTURNO|TORRE DI GUARDIA|SVEGLIA ALLE SEI|DOMANI SI PARTE|SEGNALI DI FUMO|RIFUGIO AL LAGO|ANDATE IN PACE|SILENZIO NEL BOSCO|IL FALCO VOLA BASSO|LUNA PIENA STANOTTE|BAGAGLIO LEGGERO|ARRIVANO I NOSTRI|LO SCOUT E LEALE|ROSPO SUL SENTIERO|FARO SUL PROMONTORIO|SENTIERO NUMERO SETTE|ATTENTI ALLA CIVETTA|CERCA IL SEGNALE ROSSO|CONTA I PASSI VERSO SUD|NON LASCIARE TRACCE|IL RE DEL BOSCO|RADUNO ALLA FONTE VECCHIA|LA BUSSOLA PUNTA A EST|PIANTA LA TENDA SUL PRATO|CANTO ATTORNO AL FUOCO|SORRIDI E FISCHIETTA|LA PROMESSA SI MANTIENE|AIUTA SEMPRE IL PROSSIMO|LE STELLE INDICANO LA VIA|GUARDA DIETRO LA CAPPELLA|ALZABANDIERA ALLE OTTO|IL TESORO E SOTTO IL SASSO|LA STRADA SI FA CAMMINANDO|LASCIA IL MONDO MIGLIORE|SEGUI LE TRACCE NEL BOSCO|LA PISTA PARTE DAL MULINO|LA CHIAVE E NELLA BORRACCIA|LA PIOGGIA ARRIVA DA OVEST|NODO PIANO E NODO SCORSOIO|PORTA LA CORDA E IL COLTELLO|LA SQUADRIGLIA PARTE ALL ALBA|ACCENDI IL FUOCO AL TRAMONTO|OGNI GIORNO UNA BUONA AZIONE|LA PAROLA D ORDINE E PANTERA|IL CAPO SQUADRIGLIA HA LA MAPPA|IL MESSAGGIO E NEL CAVO DELL ALBERO|LA CAMBUSA APRE A MEZZOGIORNO|IL CAMPO ESTIVO INIZIA LUNEDI|RITROVO ALLA CROCE DEL SENTIERO|IL LUPO GRIGIO HA PERSO IL CAPPELLO`.split('|');
+const letters=s=>s.replace(/ /g,'').length;
+const RANGES=[[4,10],[4,10],[8,14],[8,14],[11,18],[11,18],[15,26],[15,26]];
+
+/* ---------- rng ---------- */
+function hashStr(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rngFrom(seed){let a=hashStr(seed);return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function buildRounds(seed,ciphers){
+  const rng=rngFrom(seed+'|'+ciphers.join(','));
+  const order=[];for(let i=0;i<8;i++)order.push(ciphers[i%ciphers.length]);
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  const used=new Set();
+  return order.map((c,r)=>{
+    const [lo,hi]=RANGES[r];
+    let pool=PHRASES.filter(p=>!used.has(p)&&letters(p)>=lo&&letters(p)<=hi);
+    if(!pool.length)pool=PHRASES.filter(p=>!used.has(p));
+    const text=pool[Math.floor(rng()*pool.length)];used.add(text);
+    return{cipher:c,text,key:1+Math.floor(rng()*25)};
+  });
+}
+
+/* ---------- rendering simboli ---------- */
+function semSVG(ch,mini){
+  const [a,b]=SEM[ch];const sx=24,sy=20,L=16;
+  let arms='',flags='';
+  for(const d of [a,b]){
+    const ang=(90+d*45)*Math.PI/180,ux=Math.cos(ang),uy=Math.sin(ang);
+    const hx=sx+ux*L,hy=sy+uy*L;const vx=-uy,vy=ux,F=8;
+    const p1=[hx,hy],p2=[hx+ux*F,hy+uy*F],p3=[hx+ux*F+vx*F,hy+uy*F+vy*F],p4=[hx+vx*F,hy+vy*F];
+    const P=a=>a.map(n=>n.toFixed(1)).join(',');
+    arms+=`<line x1="${sx}" y1="${sy}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}"/>`;
+    flags+=`<polygon points="${P(p1)} ${P(p2)} ${P(p3)}" fill="#ff4d5e"/><polygon points="${P(p1)} ${P(p3)} ${P(p4)}" fill="#ffc93c"/>`;
+  }
+  return `<svg viewBox="-6 -6 60 66" stroke="#2d3047" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"><line x1="24" y1="38" x2="18" y2="52" stroke="#2b7de9" stroke-width="4"/><line x1="24" y1="38" x2="30" y2="52" stroke="#2b7de9" stroke-width="4"/><path d="M19 18 L29 18 L28 39 L20 39 Z" fill="#1fa855" stroke="none"/>${arms}<circle cx="24" cy="10" r="6" fill="#ffd9b3" stroke-width="2"/><path d="M18 8 Q24 1 30 8" stroke="#b5562b" stroke-width="3"/><g stroke="none">${flags}</g></svg>`;
+}
+const morseTxt=ch=>MORSE[ch].replace(/\./g,'·').replace(/-/g,'−');
+const caesar=(ch,k)=>ABC[(ABC.indexOf(ch)+k)%26];
+function polyCode(ch){if(ch==='J')ch='I';const i=POLY.indexOf(ch);return ''+(Math.floor(i/5)+1)+(i%5+1)}
+function tokenInner(c,ch,k){
+  if(c==='morse')return morseTxt(ch);
+  if(c==='sema')return semSVG(ch);
+  if(c==='cesare')return caesar(ch,k);
+  return polyCode(ch);
+}
+function legendHTML(rd){
+  const c=rd.cipher;
+  if(c==='morse')return '<div class="lg">'+ABC.split('').map(l=>`<div><b>${l}</b>${morseTxt(l)}</div>`).join('')+'</div>';
+  if(c==='sema')return '<div class="lg">'+ABC.split('').map(l=>`<div><b>${l}</b>${semSVG(l)}</div>`).join('')+'</div><p class="muted">Figure viste di fronte, come le vedi tu.</p>';
+  if(c==='cesare'){
+    const enc=ABC.split('').map(l=>caesar(l,rd.key));
+    return `<p class="muted">Chiave <b style="color:#7a3fd1">+${rd.key}</b>: ogni lettera è spostata di ${rd.key} posti in avanti.</p><div class="caes"><div>cifrato&nbsp;${enc.map(l=>`<span class="k">${l}</span>`).join('')}</div><div>chiaro&nbsp;&nbsp;${ABC.split('').map(l=>`<span>${l}</span>`).join('')}</div></div>`;
+  }
+  let h='<table class="poly"><tr><th></th>'+[1,2,3,4,5].map(n=>`<th>${n}</th>`).join('')+'</tr>';
+  for(let r=0;r<5;r++){h+=`<tr><th>${r+1}</th>`+POLY.slice(r*5,r*5+5).split('').map(l=>`<td>${l==='I'?'I/J':l}</td>`).join('')+'</tr>'}
+  return h+'</table><p class="muted center">Prima cifra = riga, seconda = colonna.</p>';
+}
+
+/* ---------- audio ---------- */
+let AC=null;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function beep(f=700,d=.06,t=0,type='square',v=.06){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.value=0;o.connect(g);g.connect(a.destination);const s=a.currentTime+t;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.005);g.gain.setValueAtTime(v,s+d-.01);g.gain.linearRampToValueAtTime(0,s+d);o.start(s);o.stop(s+d+.02)}
+const sfx={ok(){beep(1200,.03,0,'square',.03)},err(){beep(160,.12,0,'sawtooth',.06)},win(){[523,659,784,1046].forEach((f,i)=>beep(f,.12,i*.09,'square',.05))},lose(){[400,300,200].forEach((f,i)=>beep(f,.18,i*.15,'sawtooth',.05))},tick(){beep(900,.02,0,'square',.025)}};
+let morseStop=0;
+function playMorse(text){
+  const a=ac();if(!a)return;const id=++morseStop;const u=.08;let t=0;
+  for(const ch of text){
+    if(ch===' '){t+=u*4;continue}
+    for(const s of MORSE[ch]){const d=s==='.'?u:u*3;beep(650,d,t,'sine',.15);t+=d+u}
+    t+=u*2;
+  }
+  return id;
+}
+
+/* ---------- stato ---------- */
+let G=null,timer=null;
+const norm=s=>s.toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Z ]/g,'');
+function today(){const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
+function playerName(){return norm($('#nameIn').value).trim()||'ANONIMO'}
+
+function startGame(opt){
+  ac();
+  G={...opt,rounds:buildRounds(opt.seed,opt.ciphers),r:0,results:[],score:0};
+  show('game');startRound();
+}
+function isMirror(r,diff){return diff===0?r===7:diff===1?r>=6:r>=4}
+function startRound(){
+  const rd=G.rounds[G.r];const c=CIPHERS[rd.cipher];
+  rd.mirror=isMirror(G.r,G.diff);
+  const lt=letters(rd.text);
+  rd.time=300; // 5 minuti per messaggio
+  rd.usedKey=G.diff===0;rd.errors=0;rd.prev='';rd.done=false;
+  $('#hudRound').textContent=`${G.r+1}/8`;
+  $('#hudCipher').textContent=`${c.icon} ${c.name.toUpperCase()}`;
+  $('#hudScore').textContent=`${G.score} pt`;
+  $('#hudInfo').textContent=rd.cipher==='cesare'?`chiave +${rd.key}`:(rd.mirror?'🪞 specchio':'');
+  // simboli
+  let html='',i=0;
+  for(const w of rd.text.split(' ')){
+    html+='<span class="word">';
+    for(const ch of w){html+=`<span class="tk ${rd.cipher}" data-i="${i}">${tokenInner(rd.cipher,ch,rd.key)}</span>`;i++}
+    if(i<rd.text.length){html+=(rd.cipher==='morse'||rd.cipher==='griglia')?'<span class="sep">/</span>':'';i++}
+    html+='</span>';
+  }
+  $('#cipher').innerHTML=html;
+  $('#cipherWrap').classList.toggle('mirror',rd.mirror);
+  $('#cipherWrap').scrollTop=0;
+  $('#legend').innerHTML=legendHTML(rd);
+  $('#legend').classList.toggle('on',G.diff===0);
+  $('#btnKey').textContent=G.diff===0?'🔑 Chiave':'🔑 Chiave −½';
+  $('#btnPlay').style.display=rd.cipher==='morse'&&!rd.mirror?'':'none';
+  const inp=$('#answer');inp.value='';renderFeedback('');
+  inp.focus();
+  rd.t0=performance.now();
+  clearInterval(timer);let lastSec=-1;
+  timer=setInterval(()=>{
+    const left=rd.time-(performance.now()-rd.t0)/1000;
+    const s=Math.max(0,Math.ceil(left));
+    $('#timeTxt').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+    $('#barFill').style.width=Math.max(0,left/rd.time*100)+'%';
+    const warn=left<=5;$('#bar').classList.toggle('warn',warn);$('#timeTxt').classList.toggle('warn',warn);
+    if(warn&&s!==lastSec&&s>0)sfx.tick();lastSec=s;
+    if(left<=0)endRound(false);
+  },100);
+}
+function prefixOK(v,t){let i=0;while(i<v.length&&v[i]===t[i])i++;return i}
+function renderFeedback(v){
+  const rd=G.rounds[G.r],t=rd.text;let h='';
+  for(let i=0;i<t.length;i++){
+    if(i<v.length)h+=v[i]===' '?' ':`<span class="${v[i]===t[i]?'ok':'err'}">${v[i]}</span>`;
+    else h+=t[i]===' '?' ':'<span class="rest">_</span>';
+  }
+  $('#feedback').innerHTML=h;
+  let cur=prefixOK(v,t);if(t[cur]===' ')cur++;
+  document.querySelectorAll('#cipher .tk').forEach(e=>{const i=+e.dataset.i;e.classList.toggle('done',i<cur);e.classList.toggle('cur',i===cur)});
+  const ce=document.querySelector('#cipher .tk.cur');if(ce)ce.scrollIntoView({block:'nearest'});
+}
+function onInput(){
+  if(!G)return;const rd=G.rounds[G.r];if(rd.done)return;
+  const t=rd.text;let raw=norm($('#answer').value);
+  if(rd.cipher==='griglia')raw=raw.replace(/J/g,'I');
+  // spazi automatici
+  let out='';
+  for(const ch of raw){
+    if(out.length>=t.length)break;
+    if(ch===' '){if(t[out.length]===' ')out+=' ';continue}
+    if(t[out.length]===' ')out+=' ';
+    out+=ch;
+  }
+  if(out.length>rd.prev.length){const i=out.length-1;if(out[i]!==t[i]){rd.errors++;sfx.err()}else if(out[i]!==' ')sfx.ok()}
+  rd.prev=out;
+  if($('#answer').value!==out)$('#answer').value=out;
+  renderFeedback(out);
+  if(out===t)endRound(true);
+}
+function endRound(win){
+  const rd=G.rounds[G.r];if(rd.done)return;rd.done=true;clearInterval(timer);
+  const left=Math.max(0,rd.time-(performance.now()-rd.t0)/1000);
+  const lt=letters(rd.text);const kf=(rd.usedKey&&G.diff!==0)?.5:1;
+  let pts;
+  if(win)pts=Math.max(0,Math.round((lt*10+Math.floor(left/3)*5-rd.errors*2)*kf));
+  else{const p=prefixOK(rd.prev,rd.text);pts=Math.round(letters(rd.text.slice(0,p))*5*kf)}
+  G.score+=pts;
+  G.results.push({cipher:rd.cipher,text:rd.text,win,pts,key:rd.usedKey&&G.diff!==0,errors:rd.errors,time:rd.time-left});
+  win?sfx.win():sfx.lose();
+  $('#ovTitle').textContent=win?['🎉 Bravissimo!','⭐ Decifrato!','🦊 Che fiuto!','🚀 Grande!'][G.r%4]:'⏰ Tempo scaduto!';
+  $('#ovTitle').style.color=win?'var(--fg)':'var(--red)';if(win)confetti();
+  $('#ovMsg').textContent=rd.text;
+  $('#ovPts').textContent=`+${pts} punti`+(kf<1?' (chiave usata)':'')+(rd.errors?` · ${rd.errors} errori`:'');
+  $('#ovNext').textContent=G.r<7?'AVANTI ▶':'RISULTATI ▶';
+  $('#ov').classList.add('on');
+  setTimeout(()=>$('#ovNext').focus(),50);
+}
+function nextRound(){
+  $('#ov').classList.remove('on');
+  if(G.r<7){G.r++;startRound()}else finish();
+}
+
+function finish(){
+  const tot=G.score;const all=G.results;
+  const solved=all.filter(r=>r.win).length;const errs=all.reduce((a,r)=>a+r.errors,0);
+  const chars=all.reduce((a,r)=>a+letters(r.text),0);
+  $('#endScore').textContent=tot;
+  $('#endTitle').textContent=G.mode==='daily'?'📅 Sfida del giorno':G.mode==='challenge'?'⚔️ Sfida':'🏕️ Allenamento';
+  $('#endStats').textContent=`${solved}/8 decifrati · ${errs} errori · precisione ${Math.round(chars/(chars+errs)*100)}% · ${DIFF[G.diff].name}`;
+  $('#endList').innerHTML=all.map(r=>`<li><span>${CIPHERS[r.cipher].icon} ${r.win?(r.key?'🟨':'✅'):'❌'} ${r.text}</span><b>${r.pts}</b></li>`).join('');
+  const vs=$('#endVs');
+  if(G.mode==='challenge'&&G.rival){
+    vs.style.display='block';
+    vs.textContent=tot>G.rival.p?`🏆 Hai battuto ${G.rival.n} (${G.rival.p} pt)!`:tot===G.rival.p?`🤝 Pareggio con ${G.rival.n}!`:`😤 ${G.rival.n} vince con ${G.rival.p} pt. Rivincita?`;
+  }else vs.style.display='none';
+  if(G.mode==='daily'){const d=store.get('daily',{});d[today()]=Math.max(d[today()]||0,tot);store.set('daily',d)}
+  const k='best'+G.diff;if(tot>store.get(k,0)){store.set(k,tot)}
+  show('end');updateDailyInfo();
+}
+function shareText(){
+  const row=G.results.map(r=>r.win?(r.key?'🟨':'🟩'):'⬛').join('');
+  const title=G.mode==='daily'?`🪞 Gioco dello Specchio — ${new Date().toLocaleDateString('it-IT')}`:'🪞 Gioco dello Specchio';
+  return `${title}\n${row}\n${G.score} punti (${DIFF[G.diff].name})`;
+}
+function challengeURL(){
+  const base=location.href.split('#')[0];
+  return `${base}#s=${encodeURIComponent(G.seed)}&d=${G.diff}&c=${G.ciphers.map(c=>c[0]).join('')}&p=${G.score}&n=${encodeURIComponent(playerName())}`;
+}
+async function doShare(text,url){
+  const full=url?text+'\n'+url:text;
+  if(navigator.share){try{await navigator.share({text:full});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(full);toast('Copiato negli appunti')}catch(e){prompt('Copia il testo:',full)}
+}
+
+function confetti(){
+  const cols=['#ff4d5e','#ffc93c','#1fa855','#2b7de9','#ff5fa2','#7a3fd1'];
+  for(let i=0;i<40;i++){const d=document.createElement('i');const sz=6+Math.random()*8;
+    d.style.cssText=`position:fixed;z-index:70;pointer-events:none;left:${Math.random()*100}vw;top:-20px;width:${sz}px;height:${sz*1.4}px;background:${cols[i%6]};border-radius:3px`;
+    document.body.appendChild(d);
+    d.animate([{transform:'translateY(0) rotate(0)'},{transform:`translateY(${innerHeight+40}px) translateX(${(Math.random()-.5)*160}px) rotate(${Math.random()*720}deg)`}],{duration:1400+Math.random()*1200,easing:'cubic-bezier(.3,.6,.6,1)'}).onfinish=()=>d.remove();}
+}
+/* ---------- navigazione ---------- */
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function selCiphers(){return [...document.querySelectorAll('#cipherSel input:checked')].map(i=>i.value)}
+function selDiff(){return +document.querySelector('#diffSel input:checked').value}
+function updateDailyInfo(){const d=store.get('daily',{})[today()];$('#dailyInfo').textContent=d!=null?`Oggi hai fatto ${d} punti · puoi riprovare`:'Gli stessi 8 messaggi per tutti, oggi'}
+
+const CODE={m:'morse',s:'sema',c:'cesare',g:'griglia'};
+let pendingChallenge=null;
+function readHash(){
+  const h=new URLSearchParams(location.hash.slice(1));
+  if(!h.get('s'))return;
+  const ciphers=(h.get('c')||'mscg').split('').map(x=>CODE[x]).filter(Boolean);
+  pendingChallenge={seed:h.get('s'),diff:Math.min(2,Math.max(0,+h.get('d')||1)),ciphers:ciphers.length?ciphers:Object.keys(CIPHERS),rival:{n:(h.get('n')||'UN AMICO').slice(0,16),p:+h.get('p')||0}};
+  const b=$('#challengeBanner');b.style.display='block';
+  b.innerHTML=`⚔️ ${pendingChallenge.rival.n} ti sfida: ${pendingChallenge.rival.p} punti da battere (${DIFF[pendingChallenge.diff].name})<button id="btnAccept">ACCETTA LA SFIDA</button>`;
+  $('#btnAccept').onclick=()=>startGame({mode:'challenge',...pendingChallenge});
+}
+
+$('#nameIn').value=store.get('name','');
+$('#nameIn').addEventListener('input',e=>store.set('name',e.target.value));
+$('#btnDaily').onclick=()=>startGame({mode:'daily',seed:'D'+today(),diff:1,ciphers:Object.keys(CIPHERS)});
+$('#btnTrain').onclick=()=>{const c=selCiphers();if(!c.length){toast('Scegli almeno un alfabeto');return}startGame({mode:'train',seed:'T'+Math.random().toString(36).slice(2,9),diff:selDiff(),ciphers:c})};
+$('#answer').addEventListener('input',onInput);
+$('#answer').addEventListener('keydown',e=>{if(e.key==='Enter')e.preventDefault()});
+$('#btnKey').onclick=()=>{const rd=G.rounds[G.r];rd.usedKey=true;$('#legend').classList.toggle('on');$('#answer').focus()};
+$('#btnPlay').onclick=()=>{playMorse(G.rounds[G.r].text);$('#answer').focus()};
+$('#btnSkip').onclick=()=>endRound(false);
+$('#ovNext').onclick=nextRound;
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('#ov').classList.contains('on'))nextRound()});
+$('#btnShare').onclick=()=>doShare(shareText(),location.href.split('#')[0]);
+$('#btnChallenge').onclick=()=>doShare(shareText()+`\n⚔️ ${playerName()} ti sfida: riesci a fare di meglio?`,challengeURL());
+$('#btnAgain').onclick=()=>startGame(G.mode==='train'?{...G,seed:'T'+Math.random().toString(36).slice(2,9)}:{mode:G.mode,seed:G.seed,diff:G.diff,ciphers:G.ciphers,rival:G.rival});
+$('#btnHome').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);$('#challengeBanner').style.display='none';show('home')};
+updateDailyInfo();readHash();
+window.addEventListener('hashchange',readHash);
+
+/* ---------- icona e installazione ---------- */
+function makeIcon(size){
+  const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d'),s=size/512;
+  const g=x.createLinearGradient(0,0,0,size);g.addColorStop(0,'#7cc8ff');g.addColorStop(1,'#2b7de9');x.fillStyle=g;x.fillRect(0,0,size,size);
+  x.fillStyle='#b5562b';x.beginPath();x.roundRect(232*s,395*s,48*s,95*s,20*s);x.fill();
+  x.save();x.beginPath();x.ellipse(256*s,230*s,165*s,190*s,0,0,Math.PI*2);x.fillStyle='#eaf6ff';x.fill();x.clip();
+  x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.moveTo(90*s,330*s);x.lineTo(250*s,60*s);x.lineTo(300*s,60*s);x.lineTo(140*s,330*s);x.fill();
+  x.translate(256*s,170*s);x.rotate(-.2);
+  x.fillStyle='#ff4d5e';x.beginPath();x.moveTo(-65*s,-65*s);x.lineTo(65*s,-65*s);x.lineTo(65*s,65*s);x.fill();
+  x.fillStyle='#ffc93c';x.beginPath();x.moveTo(-65*s,-65*s);x.lineTo(-65*s,65*s);x.lineTo(65*s,65*s);x.fill();
+  x.fillStyle='#2d3047';x.fillRect(-78*s,-70*s,13*s,165*s);
+  x.restore();
+  x.strokeStyle='#ff8c1a';x.lineWidth=26*s;x.beginPath();x.ellipse(256*s,230*s,165*s,190*s,0,0,Math.PI*2);x.stroke();
+  x.fillStyle='#2b7de9';
+  x.beginPath();x.arc(176*s,330*s,16*s,0,Math.PI*2);x.fill();
+  x.beginPath();x.roundRect(208*s,316*s,96*s,28*s,14*s);x.fill();
+  x.beginPath();x.arc(336*s,330*s,16*s,0,Math.PI*2);x.fill();
+  return c.toDataURL('image/png');
+}
+(function(){
+  const i192=makeIcon(192),i512=makeIcon(512);
+  $('#favicon').href=i192;$('#appleicon').href=makeIcon(180);$('#logoImg').src=i192;
+  const start=location.href.split('#')[0];
+  const man={name:'Il Gioco dello Specchio',short_name:'Specchio',start_url:start,scope:start.replace(/[^/]*$/,''),display:'standalone',orientation:'portrait',background_color:'#fff6e0',theme_color:'#bfe6ff',
+    icons:[{src:i192,sizes:'192x192',type:'image/png'},{src:i512,sizes:'512x512',type:'image/png',purpose:'any'},{src:i512,sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+  $('#manifest').href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(man));
+  let dp=null;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#btnInstall').style.display='block'});
+  $('#btnInstall').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('#btnInstall').style.display='none'};
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone;
+  if(ios)$('#iosHint').style.display='block';
+})();
+</script>
+</body>
+</html>
